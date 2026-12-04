@@ -2,21 +2,16 @@ function findvalidrepstr(repstrs)
     isempty(repstrs) && return false
     cachstr = repeat('?', length(repstrs[1])) |> collect
 
-    # Check each candidate substring. 
-    for repstr in repstrs
-        # Check each character matches. 
-        for (i,c) in enumerate(repstr)
-            # If previous was '?', assign value. 
+    for repstr in repstrs              # Check each candidate substring. 
+        for (i,c) in enumerate(repstr) # Check each character matches. 
             if cachstr[i] == '?'
-                cachstr[i] = c
+                cachstr[i] = c         # If previous was '?', assign value. 
             elseif c != '?' && cachstr[i] != c
-                # Mismatch, short circuit return. 
-                return false
+                return false           # Mismatch, short circuit return. 
             end
         end
     end
-    # All consistent, return candidate. 
-    return String(cachstr)
+    return String(cachstr)             # All consistent, return candidate. 
 end
 
 function findmininstr(code, N)
@@ -24,10 +19,10 @@ function findmininstr(code, N)
 
     # Generate candidate substrings to repeat. 
     rem = mod(L, N) 
-    termrepstr = code[end-rem+1:end] # Tail substring may be smaller. 
+    termrepstr = code[end-rem+1:end]               # Tail substring may be smaller. 
     repstrs = [code[i:i+N-1] for i in 1:N:(L-rem)] # Split at every Nth char. 
     if !isempty(termrepstr)
-        repstrs = [repstrs..., termrepstr] # Append tail substring. 
+        repstrs = [repstrs..., termrepstr]         # Append tail substring. 
     end
 
     # Find a valid candidate substring to repeat. If none, recurse.
