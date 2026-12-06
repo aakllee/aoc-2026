@@ -40,5 +40,34 @@ function findcentre(iin)
     return findcentre(iinrl)
 end
 
+# TODO
+"Makes a grid from the input."
+function makegrid(iin)
+    cg = countlinks(iin)
+    # Find edges. 
+    nums = filter(((k,v),) -> v < 4, cg) |> Dict
+    iinr = [iin[i] for i in 1:length(iin)
+                   if iin[i][1] in keys(nums)]
+    @show iinrl = [[iinl[i] for i in 1:length(iinl)
+                    if iinl[i] in keys(nums)]
+               for iinl in iinr]
+    # Create a singly-linked loop.
+    linkloop = vcat([
+        if length(links) > 2
+            # [sort(links)[i:i+1] for i in 1:length(links)-1]
+            [[links[1], links[i]] for i in 2:length(links)]
+        else
+            [links]
+        end for links in iinrl]...) .|> sort
+    # Merge links.
+    arr = linkloop[1]
+    for link in linkloop[2:end]
+        
+    end
+end
+
 strin = readlines("day6.txt")
 iin = [parse.(Int, split(sstr, x -> x == '-' || x == ',')) for sstr in strin]
+
+teststr = readlines("test.txt")
+testiin = [parse.(Int, split(sstr, x -> x == '-' || x == ',')) for sstr in teststr]
