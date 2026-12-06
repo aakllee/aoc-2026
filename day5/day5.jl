@@ -54,19 +54,22 @@ function part1(instrs, N)
         idxs = Iterators.product(repeat([1:linstr], i)...)
         
         # Execute them
-        # [runinstrs(getindex.(Ref(instrs), idx)) for idx in idxs] |> sum
         runinstrs.([getindex.(Ref(instrs), idx) for idx in idxs])
     end
 end
 
-using ThreadsX
 function part2(instrs)
-    @threads for i = 1:16
-        @show i => vcat(vec.(part1(instrs, i))...) |> unique |> sum
+    unums = Set(0) # Set of all unique numbers.
+    runums = [0]   # Array of new numbers not found in last pass.
+    while(true)
+        res = vcat([runinstr.(instrs, n) for n in runums]...) # Run instrs on new nums.
+        runums = [el for el in res if !(el in unums)]         # Assign new results as new nums.
+        isempty(runums) && return unums                       # If no new results, return. 
+        push!(unums, runums...)                               # Else add new results to set. 
     end
 end
 
 instrs = split(readline("day5.txt"), ' ') .|> x->x[2:end-1]
 
 @show vcat(vec.(part1(instrs, 3))...) |> unique |> sum
-@show part2(instrs)
+@show part2(instrs) |> sum
